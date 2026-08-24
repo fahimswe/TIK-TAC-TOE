@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f4f0e8">
+  <title>Gridline | Tic Tac Toe</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+    :root { --ink: #18201d; --muted: #78807b; --paper: #f4f0e8; --line: #d7d4ca; --lime: #d7f36b; --coral: #f06f59; --teal: #54b7a5; }
+    * { box-sizing: border-box; }
+    body { min-height: 100vh; margin: 0; color: var(--ink); background: #18201d; font-family: 'Space Grotesk', sans-serif; overflow-x: hidden; }
+    body::before { content: ''; position: fixed; inset: 0; pointer-events: none; background: linear-gradient(113deg, transparent 0 49%, rgba(215,243,107,.97) 49% 67%, #f06f59 67% 100%); clip-path: polygon(0 0, 100% 0, 100% 76%, 58% 100%, 0 100%); }
+    body::after { content: ''; position: fixed; inset: 0; pointer-events: none; opacity: .16; background-image: linear-gradient(rgba(244,240,232,.35) 1px, transparent 1px), linear-gradient(90deg, rgba(244,240,232,.35) 1px, transparent 1px); background-size: 38px 38px; mask-image: linear-gradient(135deg, black, transparent 72%); }
+    main { position: relative; width: min(1060px, calc(100% - 40px)); min-height: 100vh; margin: auto; padding: 32px 0 44px; color: var(--paper); }
+    header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(244,240,232,.3); padding-bottom: 22px; }
+    .brand { display: flex; gap: 12px; align-items: center; font-size: 15px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+    .brand-mark { display: grid; place-items: center; width: 31px; height: 31px; color: var(--ink); background: var(--lime); border: 1px solid var(--ink); border-radius: 50%; font-family: 'DM Mono', monospace; font-size: 14px; }
+    .round-label, .eyebrow, .score-label { color: var(--muted); font: 500 11px 'DM Mono', monospace; letter-spacing: .12em; text-transform: uppercase; }
+    .round-label { color: var(--paper); }
+    .hero { display: grid; grid-template-columns: 1fr 1.15fr; align-items: end; gap: 40px; margin: 66px 0 38px; }
+    h1 { max-width: 480px; margin: 10px 0 0; font-size: clamp(3.2rem, 7vw, 6.5rem); line-height: .88; letter-spacing: -.075em; }
+    .hero-note { max-width: 300px; margin: 0 0 3px auto; color: #c2c8bc; font-size: 15px; line-height: 1.5; }
+    .game-layout { display: grid; grid-template-columns: minmax(280px, 1fr) minmax(310px, 1.15fr); gap: 54px; align-items: center; }
+    .scoreboard { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 34px; }
+    .score { padding: 18px 20px; border: 1px solid rgba(244,240,232,.42); background: rgba(244,240,232,.18); }
+    .score.active { border-color: var(--ink); background: var(--lime); }
+    .score-value { display: block; margin-top: 7px; font-size: 38px; line-height: 1; }
+    .score-x .score-label { color: var(--coral); }
+    .score-o .score-label { color: #278f81; }
+    .status-wrap { border-left: 3px solid var(--lime); padding-left: 18px; }
+    .status { margin: 0 0 5px; font-size: 23px; font-weight: 600; }
+    .status-sub { margin: 0; color: #c2c8bc; font-size: 13px; }
+    .actions { display: flex; gap: 10px; margin-top: 34px; }
+    button { border: 1px solid var(--paper); padding: 13px 18px; color: var(--paper); background: transparent; font: 600 13px 'Space Grotesk', sans-serif; cursor: pointer; transition: transform .2s, background .2s; }
+    button:hover { transform: translateY(-2px); background: var(--lime); }
+    .primary { background: var(--lime); color: var(--ink); }
+    .primary:hover { background: var(--paper); color: var(--ink); }
+    .board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; width: min(100%, 510px); aspect-ratio: 1; padding: 9px; background: var(--ink); box-shadow: 15px 15px 0 rgba(24,32,29,.12); }
+    .cell { display: grid; place-items: center; min-width: 0; border: 0; color: var(--ink); background: var(--paper); font: 500 clamp(3.5rem, 9vw, 6.5rem) 'DM Mono', monospace; line-height: 1; cursor: pointer; transition: background .2s, transform .2s; }
+    .cell:hover:not(.taken) { background: var(--lime); transform: scale(.97); }
+    .cell.taken { cursor: not-allowed; }
+    .cell.x { color: var(--coral); }
+    .cell.o { color: #278f81; }
+    .cell.winner { background: var(--lime); }
+    footer { display: flex; justify-content: space-between; margin-top: 68px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font: 11px 'DM Mono', monospace; letter-spacing: .06em; text-transform: uppercase; }
+    @media (max-width: 700px) { main { width: min(100% - 28px, 520px); padding-top: 20px; } .hero { grid-template-columns: 1fr; gap: 18px; margin: 50px 0 30px; } h1 { font-size: clamp(3.2rem, 18vw, 5.4rem); } .hero-note { margin: 0; } .game-layout { grid-template-columns: 1fr; gap: 34px; } .board { order: -1; width: 100%; } .scoreboard { margin-bottom: 25px; } footer { margin-top: 45px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header><div class="brand"><span class="brand-mark">×</span> Gridline</div><div class="round-label">Round <span id="round">01</span> / local match</div></header>
+    <section class="hero"><div><p class="eyebrow">Two minds · one grid</p><h1>Tic tac.<br><em>Take space.</em></h1></div><p class="hero-note">A quiet little strategy game for two. Claim three squares in a row before your opponent sees the line.</p></section>
+    <section class="game-layout">
+      <div class="game-info">
+        <div class="scoreboard"><div class="score score-x active" id="scoreX"><span class="score-label">Player X</span><strong class="score-value" id="winsX">0</strong></div><div class="score score-o" id="scoreO"><span class="score-label">Player O</span><strong class="score-value" id="winsO">0</strong></div></div>
+        <div class="status-wrap"><p class="status" id="status">Player X's turn</p><p class="status-sub" id="statusSub">Choose an open square to begin.</p></div>
+        <div class="actions"><button class="primary" id="newRound">New round</button><button id="resetScore">Reset score</button></div>
+      </div>
+      <div class="board" id="board" aria-label="Tic tac toe board"></div>
+    </section>
+    <footer><span>First to three in a row</span><span>Est. 2026</span></footer>
+  </main>
+  <script>
+    const board = document.getElementById('board');
+    const statusText = document.getElementById('status');
+    const statusSub = document.getElementById('statusSub');
+    const scoreX = document.getElementById('scoreX');
+    const scoreO = document.getElementById('scoreO');
+    const winsX = document.getElementById('winsX');
+    const winsO = document.getElementById('winsO');
+    const roundText = document.getElementById('round');
+    const winConditions = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    let currentPlayer = 'X'; let gameActive = true; let gameState = Array(9).fill(''); let scores = { X: 0, O: 0 }; let round = 1;
+
+    function buildBoard() { board.innerHTML = ''; gameState.forEach((_, index) => { const cell = document.createElement('button'); cell.className = 'cell'; cell.type = 'button'; cell.dataset.index = index; cell.setAttribute('aria-label', `Square ${index + 1}`); cell.addEventListener('click', handleCellClick); board.appendChild(cell); }); }
+    function handleCellClick(event) { const index = Number(event.currentTarget.dataset.index); if (!gameActive || gameState[index]) return; gameState[index] = currentPlayer; const cell = event.currentTarget; cell.textContent = currentPlayer; cell.classList.add('taken', currentPlayer.toLowerCase()); const winningLine = getWinningLine(); if (winningLine) { winningLine.forEach(position => board.children[position].classList.add('winner')); scores[currentPlayer]++; updateScores(); gameActive = false; statusText.textContent = `Player ${currentPlayer} wins`; statusSub.textContent = 'A clean line. Start another round when ready.'; return; } if (!gameState.includes('')) { gameActive = false; statusText.textContent = "It's a draw"; statusSub.textContent = 'No space left on the grid. Try a new round.'; return; } currentPlayer = currentPlayer === 'X' ? 'O' : 'X'; updateTurn(); }
+    function getWinningLine() { return winConditions.find(line => line.every(index => gameState[index] === currentPlayer)); }
+    function updateTurn() { statusText.textContent = `Player ${currentPlayer}'s turn`; statusSub.textContent = 'Choose an open square to begin.'; scoreX.classList.toggle('active', currentPlayer === 'X'); scoreO.classList.toggle('active', currentPlayer === 'O'); }
+    function updateScores() { winsX.textContent = scores.X; winsO.textContent = scores.O; scoreX.classList.remove('active'); scoreO.classList.remove('active'); }
+    function newRound() { round++; roundText.textContent = String(round).padStart(2, '0'); currentPlayer = 'X'; gameActive = true; gameState = Array(9).fill(''); buildBoard(); updateTurn(); }
+    document.getElementById('newRound').addEventListener('click', newRound);
+    document.getElementById('resetScore').addEventListener('click', () => { scores = { X: 0, O: 0 }; round = 0; updateScores(); newRound(); });
+    buildBoard();
+  </script>
+</body>
+</html>
